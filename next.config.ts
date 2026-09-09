@@ -1,7 +1,6 @@
 import type { NextConfig } from "next";
 
-const nextConfig: NextConfig = {
-  ...(process.env.BUILD_STANDALONE === "true" ? { output: "standalone" } : {}),
-};
+const nextConfig: NextConfig = {};
 
 export default nextConfig;
+
