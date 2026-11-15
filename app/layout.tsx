@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import Providers from "./providers";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -56,7 +57,8 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} scroll-smooth antialiased`}
     >
       <body className="min-h-screen bg-slate-50 text-slate-900 selection:bg-[#00A651] selection:text-white flex flex-col">
-        {children}
+        {/* Redux (RTK Query) + TanStack Query, same as the admin app */}
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

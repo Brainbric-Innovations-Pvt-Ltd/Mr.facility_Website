@@ -15,6 +15,13 @@ import {
   AlertCircle,
 } from "lucide-react";
 import Logo from "./Logo";
+import { isBackendApiConfigured } from "@/store/services/baseApi";
+import { useSubmitDemoRequestMutation } from "@/store/services/demoRequestApi";
+import {
+  getApiErrorMessage,
+  isNetworkError,
+  isRouteMissingError,
+} from "@/store/services/errors";
 
 interface ModalProps {
   isOpen: boolean;
@@ -28,6 +35,10 @@ export default function Modals({ isOpen, onClose, type }: ModalProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [emailStatusMessage, setEmailStatusMessage] = useState<string | null>(null);
+  // Set only when the shared backend saved the request (POST /public/demo-requests)
+  const [requestId, setRequestId] = useState<string | null>(null);
+  const [emailSent, setEmailSent] = useState<boolean | null>(null);
+  const [submitDemoRequest] = useSubmitDemoRequestMutation();
 
   const [formData, setFormData] = useState({
     name: "",
@@ -46,28 +57,91 @@ export default function Modals({ isOpen, onClose, type }: ModalProps) {
 
   if (!isOpen) return null;
 
+  // OLD handler, replaced 15 Nov 2026: it only called the website's own e-mail route, so the
+  // request was never saved anywhere. The new handler below saves it in the shared backend
+  // (shows in Super Admin > Application Requests) and keeps this e-mail route as the fallback.
+  // const handleDemoSubmit = async (e: React.FormEvent) => {
+  //   e.preventDefault();
+  //   setIsSubmitting(true);
+  //   setSubmitError(null);
+  //
+  //   try {
+  //     const res = await fetch("/api/send-demo-email", {
+  //       method: "POST",
+  //       headers: { "Content-Type": "application/json" },
+  //       body: JSON.stringify(formData),
+  //     });
+  //
+  //     const data = await res.json();
+  //
+  //     if (!res.ok || !data.success) {
+  //       throw new Error(data.error || "Failed to submit demo request.");
+  //     }
+  //
+  //     setEmailStatusMessage(data.message || `Confirmation email sent to ${formData.email}`);
+  //     setDemoSubmitted(true);
+  //   } catch (err: any) {
+  //     setSubmitError(err.message || "An unexpected error occurred. Please try again.");
+  //   } finally {
+  //     setIsSubmitting(false);
+  //   }
+  // };
+
+  // Fallback: the website's own /api/send-demo-email route (nodemailer), same code as before.
+  // Throws on failure; the caller shows the message in the error box.
+  const submitViaWebsiteEmailRoute = async () => {
+    const res = await fetch("/api/send-demo-email", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(formData),
+    });
+
+    const data = await res.json();
+
+    if (!res.ok || !data.success) {
+      throw new Error(data.error || "Failed to submit demo request.");
+    }
+
+    setEmailStatusMessage(data.message || `Confirmation email sent to ${formData.email}`);
+    setDemoSubmitted(true);
+  };
+
   const handleDemoSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
     setSubmitError(null);
+    setRequestId(null);
+    setEmailSent(null);
 
     try {
-      const res = await fetch("/api/send-demo-email", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok || !data.success) {
-        throw new Error(data.error || "Failed to submit demo request.");
+      // No backend configured (NEXT_PUBLIC_API_URL empty / unset) -> old e-mail route only.
+      if (!isBackendApiConfigured()) {
+        await submitViaWebsiteEmailRoute();
+        return;
       }
 
-      setEmailStatusMessage(data.message || `Confirmation email sent to ${formData.email}`);
-      setDemoSubmitted(true);
-    } catch (err: any) {
-      setSubmitError(err.message || "An unexpected error occurred. Please try again.");
+      try {
+        // 1) Save the request in the shared backend: POST /public/demo-requests
+        const result = await submitDemoRequest(formData).unwrap();
+        setRequestId(result.requestId);
+        setEmailSent(result.emailSent);
+        setEmailStatusMessage(
+          result.message || `Thank you! Your demo request ${result.requestId} is received.`,
+        );
+        setDemoSubmitted(true);
+      } catch (apiErr) {
+        // 2) Route not deployed yet (404 "Cannot POST ...") or backend unreachable
+        //    (FETCH_ERROR) -> old e-mail route, so no lead is lost.
+        if (isRouteMissingError(apiErr) || isNetworkError(apiErr)) {
+          await submitViaWebsiteEmailRoute();
+          return;
+        }
+        // 3) Any other backend error (400 / 429 / 500 ...) -> its message, no fallback.
+        throw new Error(getApiErrorMessage(apiErr));
+      }
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "";
+      setSubmitError(message || "An unexpected error occurred. Please try again.");
     } finally {
       setIsSubmitting(false);
     }
@@ -111,16 +185,31 @@ export default function Modals({ isOpen, onClose, type }: ModalProps) {
                 
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-[11px] font-bold text-[#00A651] border border-emerald-200 mb-2">
                   <Mail className="w-3.5 h-3.5" />
-                  Confirmation Email Dispatched
+                  {/* Backend saved the request but its mail failed (emailSent: false) */}
+                  {emailSent === false ? "Demo Request Received" : "Confirmation Email Dispatched"}
                 </span>
 
                 <h3 className="text-2xl font-bold text-[#151B6B]">
                   Demo Request Confirmed!
                 </h3>
-                
-                <p className="mt-2 text-slate-600 max-w-md text-sm leading-relaxed">
-                  Thank you, <span className="font-semibold text-slate-900">{formData.name || "there"}</span>. We've sent a complete confirmation and briefing email to:
-                </p>
+
+                {requestId ? (
+                  /* Saved in the shared backend: request ID + the backend's own message */
+                  <>
+                    <span className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-600">
+                      Request ID:
+                      <span className="font-mono font-bold text-[#151B6B]">{requestId}</span>
+                    </span>
+                    <p className="mt-2 text-slate-600 max-w-md text-sm leading-relaxed">
+                      {emailStatusMessage}
+                    </p>
+                  </>
+                ) : (
+                  /* Fallback e-mail route: unchanged text */
+                  <p className="mt-2 text-slate-600 max-w-md text-sm leading-relaxed">
+                    Thank you, <span className="font-semibold text-slate-900">{formData.name || "there"}</span>. We've sent a complete confirmation and briefing email to:
+                  </p>
+                )}
 
                 {/* Email Address Highlight Card */}
                 <div className="mt-3 w-full p-3 sm:p-3.5 rounded-xl bg-blue-50/70 border border-blue-100 text-center flex items-center justify-center gap-2">
@@ -130,9 +219,11 @@ export default function Modals({ isOpen, onClose, type }: ModalProps) {
                   </span>
                 </div>
 
-                <p className="mt-2 text-[11px] text-slate-500">
-                  Please check your inbox (and spam/promotions folder) for your full request summary.
-                </p>
+                {emailSent !== false && (
+                  <p className="mt-2 text-[11px] text-slate-500">
+                    Please check your inbox (and spam/promotions folder) for your full request summary.
+                  </p>
+                )}
 
                 {/* Summary Table */}
                 <div className="mt-5 p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-600 text-left w-full space-y-2">
