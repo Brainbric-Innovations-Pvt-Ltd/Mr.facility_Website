@@ -31,6 +31,23 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 
 ## Deploy on Vercel
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Production is the Vercel project `mrfacility_website`. Every push to `main` deploys automatically
+(`vercel.json` pins the framework to Next.js). To deploy by hand from a linked checkout:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+vercel link --yes --project mrfacility_website
+vercel --prod
+```
+
+Vercel blocks Git deployments whose commit author e-mail does not belong to a Git account
+(for example a typo like `@gamil.com`), so check `git config user.email` before pushing.
+
+### Environment variables (Vercel > Project > Settings > Environment Variables)
+
+| Name | Purpose |
+| --- | --- |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | SMTP account the demo form e-mails are sent from |
+| `ADMIN_EMAIL` | Receives new demo-request notifications (default `contact@mrfacility.com`) |
+| `NEXT_PUBLIC_API_URL` | Shared backend base URL including `/api`; leave unset to use only this site's e-mail route. Inlined at build time, so redeploy after changing it |
+
+See `.env.example` for the full list and examples.
