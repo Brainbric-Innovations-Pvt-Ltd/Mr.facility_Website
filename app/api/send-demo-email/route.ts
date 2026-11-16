@@ -2,9 +2,32 @@ import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 import {
   DemoFormData,
-  generateDemoConfirmationEmailHtml,
-  generateAdminLeadNotificationEmailHtml,
+  // generateDemoConfirmationEmailHtml,
+  // generateAdminLeadNotificationEmailHtml,
 } from "@/lib/emailTemplate";
+// New "demo request submitted" e-mails — same design the backend sends once
+// POST /public/demo-requests is live (BACKEND_DEMO_REQUEST_EMAIL.md)
+import { renderDemoRequestNotify, renderDemoRequestReceived } from "@/lib/emails/demoRequestTemplates";
+
+/** "WEB-20261116-4F2A": a reference while the request isn't stored by the backend */
+function websiteReference(now: Date): string {
+  const ymd = now.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }).replace(/-/g, "");
+  const rand = Math.random().toString(16).slice(2, 6).toUpperCase().padEnd(4, "0");
+  return `WEB-${ymd}-${rand}`;
+}
+
+/** "16 Nov 2026, 10:30 am" (India time) */
+function indiaDateTime(now: Date): string {
+  return now.toLocaleString("en-IN", {
+    timeZone: "Asia/Kolkata",
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  });
+}
 
 export async function POST(req: Request) {
   try {
@@ -39,8 +62,35 @@ export async function POST(req: Request) {
       process.env.SMTP_FROM || `"MR Facility Demo" <${smtpUser || "contact@mrfacility.com"}>`;
     const adminEmail = process.env.ADMIN_EMAIL || "contact@mrfacility.com";
 
-    const confirmationHtml = generateDemoConfirmationEmailHtml(body);
-    const adminLeadHtml = generateAdminLeadNotificationEmailHtml(body);
+    // const confirmationHtml = generateDemoConfirmationEmailHtml(body);
+    // const adminLeadHtml = generateAdminLeadNotificationEmailHtml(body);
+    const now = new Date();
+    const reference = websiteReference(now);
+    const superAdminUrl = (process.env.SUPER_ADMIN_URL || "").replace(/\/+$/, "");
+    const supportPhone = (process.env.SUPPORT_PHONE || "").trim();
+    const emailValues = {
+      FullName: recipientName,
+      Company: body.company.trim(),
+      Email: recipientEmail,
+      Phone: (body.phone || "").trim() || "—",
+      SitesCount: body.sitesCount || "—",
+      WorkforceSize: body.workforceSize || "—",
+      RequestId: reference,
+      SubmittedAt: indiaDateTime(now),
+      SupportEmail: adminEmail,
+      SupportPhoneLine: supportPhone ? ` or call ${supportPhone}` : "",
+      CompanyName: process.env.COMPANY_LEGAL_NAME || "TOT Hygiene Private Limited",
+      WebsiteUrl: process.env.WEBSITE_URL || "https://mrfacility.com",
+      WebsiteLabel: (process.env.WEBSITE_URL || "https://mrfacility.com").replace(/^https?:\/\//, ""),
+      CURRENT_YEAR: String(now.getFullYear()),
+      // the request isn't stored here, so the button opens the Super Admin list
+      // (or e-mails the visitor when SUPER_ADMIN_URL isn't set)
+      RequestUrl: superAdminUrl ? `${superAdminUrl}/application-requests` : `mailto:${recipientEmail}`,
+    };
+    const confirmationHtml = renderDemoRequestReceived(emailValues);
+    const adminLeadHtml = renderDemoRequestNotify(emailValues);
+    const confirmationSubject = `Your Mr Facility demo request has been submitted (${reference})`;
+    const adminSubject = `[New demo request] ${emailValues.Company} - ${recipientName} (${reference})`;
 
     let infoPreviewUrl: string | undefined;
 
@@ -60,7 +110,8 @@ export async function POST(req: Request) {
       await transporter.sendMail({
         from: fromAddress,
         to: `"${recipientName}" <${recipientEmail}>`,
-        subject: `Confirmed: Your MR Facility Enterprise Demo - ${body.company}`,
+        // subject: `Confirmed: Your MR Facility Enterprise Demo - ${body.company}`,
+        subject: confirmationSubject,
         html: confirmationHtml,
       });
 
@@ -69,7 +120,8 @@ export async function POST(req: Request) {
         await transporter.sendMail({
           from: fromAddress,
           to: adminEmail,
-          subject: `[New Demo Lead] ${body.company} - ${recipientName}`,
+          // subject: `[New Demo Lead] ${body.company} - ${recipientName}`,
+          subject: adminSubject,
           html: adminLeadHtml,
         });
       } catch (adminErr) {
@@ -92,7 +144,8 @@ export async function POST(req: Request) {
         const testInfo = await testTransporter.sendMail({
           from: `"MR Facility Demo" <${testAccount.user}>`,
           to: `"${recipientName}" <${recipientEmail}>`,
-          subject: `Confirmed: Your MR Facility Enterprise Demo - ${body.company}`,
+          // subject: `Confirmed: Your MR Facility Enterprise Demo - ${body.company}`,
+          subject: confirmationSubject,
           html: confirmationHtml,
         });
 
@@ -108,15 +161,21 @@ export async function POST(req: Request) {
 
     return NextResponse.json({
       success: true,
-      message: `Confirmation email sent to ${recipientEmail}`,
+      // message: `Confirmation email sent to ${recipientEmail}`,
+      message: `Your demo request ${reference} has been submitted. A confirmation was sent to ${recipientEmail}.`,
+      requestId: reference,
       previewUrl: infoPreviewUrl,
     });
-  } catch (error: any) {
+  // } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Error processing demo confirmation email:", error);
     return NextResponse.json(
       {
         success: false,
-        error: error.message || "Failed to dispatch confirmation email. Please try again.",
+        // error: error.message || "Failed to dispatch confirmation email. Please try again.",
+        error:
+          (error instanceof Error && error.message) ||
+          "Failed to dispatch confirmation email. Please try again.",
       },
       { status: 500 }
     );

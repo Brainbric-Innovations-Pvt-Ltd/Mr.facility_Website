@@ -103,6 +103,8 @@ export default function Modals({ isOpen, onClose, type }: ModalProps) {
     }
 
     setEmailStatusMessage(data.message || `Confirmation email sent to ${formData.email}`);
+    // the route now returns a reference (WEB-…) — shown like the backend's request ID
+    if (typeof data.requestId === "string" && data.requestId) setRequestId(data.requestId);
     setDemoSubmitted(true);
   };
 
@@ -190,7 +192,8 @@ export default function Modals({ isOpen, onClose, type }: ModalProps) {
                 </span>
 
                 <h3 className="text-2xl font-bold text-[#151B6B]">
-                  Demo Request Confirmed!
+                  {/* Demo Request Confirmed! — it is only submitted until the team approves it */}
+                  Demo Request Submitted!
                 </h3>
 
                 {requestId ? (
