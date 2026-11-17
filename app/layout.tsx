@@ -39,6 +39,10 @@ export const metadata: Metadata = {
     "task management software",
   ],
   authors: [{ name: "MR Facility" }],
+  // Google Search Console ownership (HTML tag method)
+  verification: {
+    google: "57XAf263Dtyr3SCJP3IKpfB-HGhsuLTdLN4a72VPaNE",
+  },
   icons: {
     icon: [
       { url: "/logo.png", type: "image/png" },
