@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import img1 from "@/Assets/Logo-clean.png";
 import img2 from "@/Assets/Font-clean.png";
+import CmsLegalContent from "@/components/legal/CmsLegalContent";
 import { ArrowLeft, FileText, CheckCircle2, AlertCircle, Scale, ShieldCheck, Mail, MapPin } from "lucide-react";
 
 export const metadata: Metadata = {
@@ -53,6 +54,10 @@ export default function TermsAndConditionsPage() {
         <h1 className="text-3xl sm:text-4xl font-extrabold text-[#151B6B] tracking-tight">
           Terms & Conditions
         </h1>
+        {/* Owner, 18 Nov: the text below is now loaded from the admin CMS (Settings → CMS, appType "Admin App").
+            Everything inside <CmsLegalContent> is the previous static text, kept as the fallback when the
+            request fails, NEXT_PUBLIC_API_URL is unset, or nothing is Published. */}
+        <CmsLegalContent kind="terms">
         <p className="mt-2 text-sm text-slate-500">
           Last Updated: September 2026 • Governing Terms for MR Facility Enterprise Platform
         </p>
@@ -191,6 +196,7 @@ export default function TermsAndConditionsPage() {
           </section>
 
         </div>
+        </CmsLegalContent>
       </main>
 
       {/* Footer Bar */}

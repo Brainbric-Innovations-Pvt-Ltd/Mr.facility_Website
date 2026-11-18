@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import img1 from "@/Assets/Logo-clean.png";
 import img2 from "@/Assets/Font-clean.png";
+import CmsLegalContent from "@/components/legal/CmsLegalContent";
 import { ArrowLeft, Shield, Lock, Eye, FileText, CheckCircle2, Mail, MapPin } from "lucide-react";
 
 export const metadata: Metadata = {
@@ -53,6 +54,10 @@ export default function PrivacyPolicyPage() {
         <h1 className="text-3xl sm:text-4xl font-extrabold text-[#151B6B] tracking-tight">
           Privacy Policy
         </h1>
+        {/* Owner, 18 Nov: the text below is now loaded from the admin CMS (Settings → CMS, appType "Admin App").
+            Everything inside <CmsLegalContent> is the previous static text, kept as the fallback when the
+            request fails, NEXT_PUBLIC_API_URL is unset, or nothing is Published. */}
+        <CmsLegalContent kind="privacy">
         <p className="mt-2 text-sm text-slate-500">
           Last Updated: September 2026 • Effective for all users of MR Facility
         </p>
@@ -198,6 +203,7 @@ export default function PrivacyPolicyPage() {
           </section>
 
         </div>
+        </CmsLegalContent>
       </main>
 
       {/* Footer Bar */}
