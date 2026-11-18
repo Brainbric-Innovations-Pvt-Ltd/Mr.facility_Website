@@ -49,7 +49,7 @@ export default function FutureUpdates() {
             Roadmap
           </span>
           <h2 className="text-3xl sm:text-4xl font-black text-white tracking-tight">
-            We're Building What's Next
+            We&apos;re Building What&apos;s Next
           </h2>
           <p className="text-sm sm:text-base text-slate-400 leading-relaxed">
             MR Facility is continuously evolving with smarter tools, automation

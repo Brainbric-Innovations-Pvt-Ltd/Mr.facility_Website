@@ -210,7 +210,7 @@ export default function Modals({ isOpen, onClose, type }: ModalProps) {
                 ) : (
                   /* Fallback e-mail route: unchanged text */
                   <p className="mt-2 text-slate-600 max-w-md text-sm leading-relaxed">
-                    Thank you, <span className="font-semibold text-slate-900">{formData.name || "there"}</span>. We've sent a complete confirmation and briefing email to:
+                    Thank you, <span className="font-semibold text-slate-900">{formData.name || "there"}</span>. We&apos;ve sent a complete confirmation and briefing email to:
                   </p>
                 )}
 
