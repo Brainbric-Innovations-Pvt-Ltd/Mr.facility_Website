@@ -31,10 +31,13 @@ export default function CTA({ onOpenDemo, onOpenLogin }: CTAProps) {
         <div className="relative z-10 flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto shrink-0">
           <button
             onClick={onOpenDemo}
-            className="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-secondary text-white hover:bg-[#008742] font-medium text-sm transition-all duration-200 flex items-center justify-center gap-2 group shadow-xs cursor-pointer"
+            // Owner, 20 Nov: same hover as the header / hero buttons (white with green text and border)
+            // className="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-secondary text-white hover:bg-[#008742] font-medium text-sm transition-all duration-200 flex items-center justify-center gap-2 group shadow-xs cursor-pointer"
+            className="w-full sm:w-auto px-7 py-3.5 rounded-xl border border-secondary bg-secondary text-white hover:!bg-white hover:text-secondary font-medium text-sm transition-all duration-200 flex items-center justify-center gap-2 group shadow-xs cursor-pointer"
           >
             <span>Schedule Demo</span>
-            <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 text-white" />
+            {/* <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 text-white" /> — Owner, 20 Nov: the arrow follows the text colour */}
+            <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
           </button>
         </div>
       </div>

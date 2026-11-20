@@ -96,13 +96,18 @@ export default function Navbar({ onOpenDemo, onOpenLogin, onOpenDesktopNotice }:
                   onOpenDesktopNotice?.();
                 }
               }}
-              className="px-3 sm:px-4 py-2 rounded-xl border border-secondary bg-white text-secondary hover:bg-secondary hover:text-white font-medium text-xs sm:text-sm transition-all duration-200 cursor-pointer min-h-[38px] flex items-center justify-center shrink-0"
+              // Owner, 20 Nov: the global .text-secondary rule beat hover:text-white, so the text vanished on the
+              // green hover; "!" makes the white text win.
+              // className="px-3 sm:px-4 py-2 rounded-xl border border-secondary bg-white text-secondary hover:bg-secondary hover:text-white font-medium text-xs sm:text-sm transition-all duration-200 cursor-pointer min-h-[38px] flex items-center justify-center shrink-0"
+              className="px-3 sm:px-4 py-2 rounded-xl border border-secondary bg-white text-secondary hover:bg-secondary hover:!text-white font-medium text-xs sm:text-sm transition-all duration-200 cursor-pointer min-h-[38px] flex items-center justify-center shrink-0"
             >
               Login
             </a>
             <button
               onClick={onOpenDemo}
-              className="px-3 sm:px-4 py-2 rounded-xl bg-secondary text-white hover:bg-[#008742] font-medium text-xs sm:text-sm transition-all duration-200 flex items-center gap-1.5 shadow-xs cursor-pointer group min-h-[38px] justify-center shrink-0"
+              // Owner, 20 Nov: same hover as Login, the other way round — white with green text and border
+              // className="px-3 sm:px-4 py-2 rounded-xl bg-secondary text-white hover:bg-[#008742] font-medium text-xs sm:text-sm transition-all duration-200 flex items-center gap-1.5 shadow-xs cursor-pointer group min-h-[38px] justify-center shrink-0"
+              className="px-3 sm:px-4 py-2 rounded-xl border border-secondary bg-secondary text-white hover:!bg-white hover:text-secondary font-medium text-xs sm:text-sm transition-all duration-200 flex items-center gap-1.5 shadow-xs cursor-pointer group min-h-[38px] justify-center shrink-0"
             >
               <span>Schedule Demo</span>
             </button>

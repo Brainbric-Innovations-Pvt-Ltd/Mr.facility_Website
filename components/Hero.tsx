@@ -56,7 +56,9 @@ export default function Hero({ onOpenDemo, onOpenLogin, onOpenDesktopNotice }: H
             <div className="mt-5 sm:mt-7 flex items-center gap-3">
               <button
                 onClick={onOpenDemo}
-                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 rounded-xl bg-secondary px-5 py-3 sm:px-7 sm:py-3.5 text-xs sm:text-sm font-semibold text-white transition-all duration-200 hover:bg-[#008742] shadow-xs cursor-pointer group"
+                // Owner, 20 Nov: same hover as the Login buttons, the other way round (white, green text and border)
+                // className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 rounded-xl bg-secondary px-5 py-3 sm:px-7 sm:py-3.5 text-xs sm:text-sm font-semibold text-white transition-all duration-200 hover:bg-[#008742] shadow-xs cursor-pointer group"
+                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 rounded-xl border border-secondary bg-secondary px-5 py-3 sm:px-7 sm:py-3.5 text-xs sm:text-sm font-semibold text-white transition-all duration-200 hover:!bg-white hover:text-secondary shadow-xs cursor-pointer group"
               >
                 <span>Schedule Demo</span>
                 <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
@@ -72,7 +74,9 @@ export default function Hero({ onOpenDemo, onOpenLogin, onOpenDesktopNotice }: H
                     onOpenDesktopNotice?.();
                   }
                 }}
-                className="flex-1 sm:flex-none inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 sm:px-7 sm:py-3.5 text-xs sm:text-sm font-semibold text-slate-700 hover:border-secondary hover:text-secondary transition-all duration-200"
+                // Owner, 20 Nov: green with white text on hover, like the header Login
+                // className="flex-1 sm:flex-none inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 sm:px-7 sm:py-3.5 text-xs sm:text-sm font-semibold text-slate-700 hover:border-secondary hover:text-secondary transition-all duration-200"
+                className="flex-1 sm:flex-none inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 sm:px-7 sm:py-3.5 text-xs sm:text-sm font-semibold text-slate-700 hover:border-secondary hover:bg-secondary hover:!text-white transition-all duration-200"
               >
                 Login
               </a>
