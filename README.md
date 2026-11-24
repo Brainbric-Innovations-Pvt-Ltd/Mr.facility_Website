@@ -48,6 +48,6 @@ Vercel blocks Git deployments whose commit author e-mail does not belong to a Gi
 | --- | --- |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | SMTP account the demo form e-mails are sent from |
 | `ADMIN_EMAIL` | Receives new demo-request notifications (default `contact@mrfacility.com`) |
-| `NEXT_PUBLIC_API_URL` | Shared backend base URL including `/api`; leave unset to use only this site's e-mail route. Inlined at build time, so redeploy after changing it |
+| `NEXT_PUBLIC_API_URL` | Shared backend base URL including `/api` (production: `https://server.mrfacility.in/api`). Demo requests and the Terms / Privacy CMS pages use it. If unset, a production build falls back to `https://server.mrfacility.in/api` and `next dev` uses only this site's e-mail route. Inlined at build time, so redeploy without build cache after changing it |
 
 See `.env.example` for the full list and examples.
