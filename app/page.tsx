@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+// import React, { useState } from "react";
+import React, { useEffect, useState } from "react"; // Owner, 30 Nov: + useEffect for ?demo=1
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import Solutions from "@/components/Solutions";
@@ -32,6 +33,16 @@ export default function Home() {
   const handleOpenDemo = () => {
     setModalState({ isOpen: true, type: "demo" });
   };
+
+  // Owner, 30 Nov: https://mrfacility.in/?demo=1 (or #schedule-demo) opens the demo form straight away.
+  // The Admin login page links here ("Schedule a demo") for people who have no access yet.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has("demo") && url.hash !== "#schedule-demo") return;
+    // after the first paint (the splash screen starts first), not inside the effect itself
+    const t = window.setTimeout(() => setModalState({ isOpen: true, type: "demo" }), 0);
+    return () => window.clearTimeout(t);
+  }, []);
 
   const handleOpenLogin = (e?: React.MouseEvent) => {
     if (isMobileResponsiveView()) {
