@@ -16,6 +16,7 @@ import SplashScreen from "@/components/SplashScreen";
 import ScrollRevealProvider from "@/components/ScrollRevealProvider";
 import SiteManagement from "@/components/SiteManagement";
 import Applications from "@/components/Applications";
+import MobileApps from "@/components/MobileApps"; // Owner, 4 Dec: Client + Employee apps
 import DesktopNoticeModal from "@/components/DesktopNoticeModal";
 import { isMobileResponsiveView } from "@/components/deviceUtils";
 
@@ -83,6 +84,9 @@ export default function Home() {
 
         {/* 2. Solutions / Features Overview */}
         <Solutions onOpenDemo={handleOpenDemo} />
+
+        {/* Owner, 4 Dec: Mobile Apps (Client Portal + Employee Portal, Google Play) right under the platform */}
+        <MobileApps />
 
         {/* 3. Dedicated Employee Management Section */}
         <div id="employee-management">

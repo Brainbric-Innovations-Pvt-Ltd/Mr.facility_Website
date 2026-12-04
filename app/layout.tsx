@@ -25,8 +25,11 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: "MR Facility | Smart Facility & Workforce Management",
+  // Owner, 4 Dec: description now also names the customer module and the two mobile apps
+  // description:
+  //   "MR Facility is an all-in-one facility management platform for employee management, attendance, payroll, CRM, inventory, site management and task management.",
   description:
-    "MR Facility is an all-in-one facility management platform for employee management, attendance, payroll, CRM, inventory, site management and task management.",
+    "MR Facility is an all-in-one facility management platform for employee management, attendance, payroll, CRM, customer management, inventory, site management and task management, with Android apps for clients (Mr Facility Client Portal) and employees (Mr Facility Employee Portal).",
   keywords: [
     "facility management software",
     "workforce management",
@@ -37,6 +40,14 @@ export const metadata: Metadata = {
     "MR Facility",
     "site management",
     "task management software",
+    // Owner, 4 Dec: customer module + mobile apps
+    "customer management",
+    "booking and invoice management",
+    "facility management app",
+    "employee attendance app",
+    "face check-in app",
+    "Mr Facility Client Portal",
+    "Mr Facility Employee Portal",
   ],
   authors: [{ name: "MR Facility" }],
   // Google Search Console ownership (HTML tag method)

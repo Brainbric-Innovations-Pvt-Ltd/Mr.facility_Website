@@ -6,6 +6,7 @@ import Link from "next/link";
 import img1 from "../Assets/Logo-clean.png";
 import img2 from "../Assets/Font-clean.png";
 import { Mail, MapPin, Shield, ArrowUp } from "lucide-react";
+import { APP_NAMES, PLAY_STORE_LINKS } from "@/lib/appLinks"; // Owner, 4 Dec: mobile apps column
 
 export default function Footer() {
   const scrollToTop = () => {
@@ -88,6 +89,15 @@ export default function Footer() {
                   Payroll Processing
                 </a>
               </li>
+              {/* Owner, 4 Dec: customer module */}
+              <li>
+                <a
+                  href="#customer-management"
+                  className="hover:text-secondary transition-colors"
+                >
+                  Customer Management
+                </a>
+              </li>
             </ul>
           </div>
 
@@ -127,6 +137,43 @@ export default function Footer() {
                   className="hover:text-secondary transition-colors"
                 >
                   Automated Salary Sync
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          {/* Owner, 4 Dec: Column: Mobile Apps (Google Play links live in lib/appLinks.ts) */}
+          <div className="col-span-2 sm:col-span-1 space-y-3">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900">
+              Mobile Apps
+            </h4>
+            <ul className="space-y-2.5 text-xs text-slate-500">
+              <li>
+                <a
+                  href={PLAY_STORE_LINKS.client}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-secondary transition-colors"
+                >
+                  {APP_NAMES.client}
+                </a>
+              </li>
+              <li>
+                <a
+                  href={PLAY_STORE_LINKS.employee}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-secondary transition-colors"
+                >
+                  {APP_NAMES.employee}
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#mobile-apps"
+                  className="hover:text-secondary transition-colors"
+                >
+                  App Features
                 </a>
               </li>
             </ul>

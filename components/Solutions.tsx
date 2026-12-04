@@ -4,7 +4,17 @@ import React from "react";
 import {
   ArrowRight,
   Building2,
+  CalendarCheck,
   ClipboardList,
+  Contact,
+  Factory,
+  FileSpreadsheet,
+  House,
+  Inbox,
+  LayoutDashboard,
+  Receipt,
+  Star,
+  Wrench,
   Package,
   ScanFace,
   Users,
@@ -82,6 +92,65 @@ export default function Solutions({ onOpenDemo }: SolutionsProps) {
       icon: ClipboardList,
       href: "#site-management",
     },
+    // Owner, 4 Dec: Customer module of the admin (Customer page: Dashboard, Enquiry, Customers, Bookings,
+    // Services, Invoice, Reviews tabs) — details in the panel under the cards
+    {
+      id: 8,
+      title: "Customer Management",
+      desc: "Handle enquiries, customers, bookings, services and customer invoices in one module.",
+      icon: Contact,
+      href: "#customer-management",
+    },
+  ];
+
+  // Owner, 4 Dec: what the Customer module of the admin really has (TOT_Hygiene_Admin › Customer)
+  const customerModule = [
+    {
+      icon: LayoutDashboard,
+      title: "Customer Dashboard",
+      desc: "Revenue, bookings trend, upcoming services, payment status and latest activity.",
+    },
+    {
+      icon: Inbox,
+      title: "Enquiries",
+      desc: "Board or table view with priority, follow-ups, callbacks and won / lost tracking.",
+    },
+    {
+      icon: Contact,
+      title: "Customers",
+      desc: "Customer profiles with booking history, last booking and total spent.",
+    },
+    {
+      icon: CalendarCheck,
+      title: "Bookings",
+      desc: "Schedule multi-service bookings and follow each one from new to completed.",
+    },
+    {
+      icon: Wrench,
+      title: "Services & Teams",
+      desc: "Service status, assigned service teams and shareable service-update links.",
+    },
+    {
+      icon: Receipt,
+      title: "Customer Invoices",
+      desc: "GST invoices and receipts as PDF, with paid / unpaid status.",
+    },
+    {
+      icon: Star,
+      title: "Reviews",
+      desc: "Request reviews after a service and track customer ratings.",
+    },
+    {
+      icon: FileSpreadsheet,
+      title: "Reports",
+      desc: "Service and invoice reports with filters and export.",
+    },
+  ];
+
+  const propertyTypes = [
+    { label: "Residential", icon: House },
+    { label: "Commercial", icon: Building2 },
+    { label: "Industrial", icon: Factory },
   ];
 
   return (
@@ -171,6 +240,78 @@ export default function Solutions({ onOpenDemo }: SolutionsProps) {
               </a>
             );
           })}
+        </div>
+
+        {/* Owner, 4 Dec: Customer module details (same card language as above) */}
+        <div
+          id="customer-management"
+          className="reveal-card relative mt-5 overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-5 sm:mt-6 sm:p-8 lg:p-10 shadow-[0_24px_50px_rgba(21,27,107,0.06)]"
+        >
+          <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[#00A651]/8 blur-3xl" />
+
+          <div className="relative grid gap-8 lg:grid-cols-12 lg:gap-10">
+            {/* Intro */}
+            <div className="lg:col-span-4">
+              <div className="flex items-center gap-3">
+                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#151B6B] text-white shadow-2xs">
+                  <Contact className="h-5 w-5" />
+                </div>
+                <span className="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#00A651]">
+                  Customer Module
+                </span>
+              </div>
+
+              <h3 className="mt-5 text-2xl font-bold tracking-tight text-[#151B6B] sm:text-3xl">
+                From first enquiry
+                <br />
+                <span className="text-slate-900">to paid invoice.</span>
+              </h3>
+
+              <p className="mt-3 text-sm leading-7 text-slate-600">
+                Manage your service customers end to end inside the admin: capture enquiries, convert them to
+                bookings, deliver the service with your teams, bill it and collect reviews.
+              </p>
+
+              <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">
+                Property types
+              </p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {propertyTypes.map((p) => {
+                  const PIcon = p.icon;
+                  return (
+                    <span
+                      key={p.label}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-700"
+                    >
+                      <PIcon className="h-3.5 w-3.5 text-[#151B6B]" />
+                      {p.label}
+                    </span>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Feature grid */}
+            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:col-span-8">
+              {customerModule.map((f) => {
+                const FIcon = f.icon;
+                return (
+                  <li
+                    key={f.title}
+                    className="group flex gap-3 rounded-2xl border border-slate-100 bg-slate-50/60 p-4 transition-all duration-300 hover:border-[#151B6B]/20 hover:bg-white hover:shadow-[0_14px_30px_rgba(21,27,107,0.08)]"
+                  >
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200/70 bg-white text-[#151B6B] transition-colors duration-300 group-hover:border-[#151B6B] group-hover:bg-[#151B6B] group-hover:text-white">
+                      <FIcon className="h-4 w-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <h4 className="text-sm font-bold text-slate-900">{f.title}</h4>
+                      <p className="mt-0.5 text-xs leading-relaxed text-slate-500">{f.desc}</p>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
         </div>
 
       </div>
