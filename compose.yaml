@@ -1,0 +1,34 @@
+# MR Facility website on the VPS: Nginx (HTTPS) -> 127.0.0.1:3005 -> container :3000
+services:
+  website:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        # Optional: set in .env on the VPS; empty = https://server.mrfacility.in/api
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-}
+
+    image: mrfacility-website:latest
+    container_name: mrfacility-website
+    restart: unless-stopped
+    init: true
+
+    # Runtime secrets (SMTP_*, ADMIN_EMAIL …) live in /opt/mrfacility-website/.env on the VPS (never in git)
+    env_file:
+      - path: .env
+        required: false
+
+    environment:
+      NODE_ENV: production
+      HOSTNAME: "0.0.0.0"
+      PORT: "3000"
+
+    # Only reachable from the VPS itself; Nginx is the public entry point
+    ports:
+      - "127.0.0.1:3005:3000"
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

@@ -1,0 +1,78 @@
+name: MrFacility Website CI/CD
+
+# Every push to main: build check on GitHub, then SSH to the VPS -> git pull -> docker compose build/up
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mrfacility-website-production
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: npm run build
+
+  deploy:
+    name: Deploy to VPS
+    needs: build
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Deploy over SSH
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          port: ${{ secrets.VPS_PORT || 22 }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          fingerprint: ${{ secrets.VPS_FINGERPRINT }}
+          command_timeout: 20m
+          script: |
+            set -e
+            cd /opt/mrfacility-website
+
+            echo "==> Pulling latest source (main)"
+            git fetch --prune origin main
+            git reset --hard origin/main
+            git log -1 --oneline
+
+            echo "==> Building image"
+            docker compose build --pull
+
+            echo "==> Starting container"
+            docker compose up -d --remove-orphans
+
+            echo "==> Health check (browser UA: proxy.ts returns 403 to curl's default UA)"
+            curl --fail --silent --show-error --output /dev/null \
+              --retry 10 --retry-delay 3 --retry-all-errors \
+              -A "Mozilla/5.0 (MrFacility deploy check)" \
+              http://127.0.0.1:3005/
+
+            echo "==> Cleaning old images"
+            docker image prune -f
+
+            docker ps --filter name=mrfacility-website
+            echo "Deployment completed successfully"

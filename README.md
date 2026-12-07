@@ -23,6 +23,7 @@
 - [Available scripts](#available-scripts)
 - [Project structure](#project-structure)
 - [Security](#security)
+- [Deployment (VPS, Docker)](#deployment-vps-docker)
 - [Deployment (Vercel)](#deployment-vercel)
 - [Development workflow](#development-workflow)
 - [License and confidentiality](#license-and-confidentiality)
@@ -105,6 +106,13 @@ vercel.json              Vercel settings
 | CMS HTML is sanitised before it is shown | `lib/sanitizeHtml.ts` |
 
 Never commit secrets or `.env` files, and never log visitors' personal data.
+
+## Deployment (VPS, Docker)
+
+`www.mrfacility.in` can also run on the Ubuntu VPS: Next.js standalone build in Docker (`Dockerfile`,
+`compose.yaml`) on `127.0.0.1:3005`, behind Nginx + HTTPS, deployed by GitHub Actions
+(`.github/workflows/deploy.yml`) on every push to `main`. Full setup, secrets and operations:
+[`deploy/README.md`](deploy/README.md).
 
 ## Deployment (Vercel)
 

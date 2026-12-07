@@ -16,6 +16,9 @@ const SECURITY_HEADERS = [
 ];
 
 const nextConfig: NextConfig = {
+  // VPS deployment: `next build` emits .next/standalone (a minimal server.js + traced node_modules)
+  // that the Dockerfile copies into a small runtime image.
+  output: "standalone",
   poweredByHeader: false, // no "X-Powered-By: Next.js"
   productionBrowserSourceMaps: false, // no readable source code in the browser
   async headers() {
