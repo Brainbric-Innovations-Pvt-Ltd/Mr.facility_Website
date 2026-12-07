@@ -40,39 +40,77 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     environment: production
+    timeout-minutes: 30
+    env:
+      VPS_HOST: ${{ secrets.VPS_HOST }}
+      VPS_PORT: ${{ secrets.VPS_PORT || '22' }}
+      VPS_USER: ${{ secrets.VPS_USER }}
     steps:
-      - name: Deploy over SSH
-        uses: appleboy/ssh-action@v1.2.0
-        with:
-          host: ${{ secrets.VPS_HOST }}
-          port: ${{ secrets.VPS_PORT || 22 }}
-          username: ${{ secrets.VPS_USER }}
-          key: ${{ secrets.VPS_SSH_KEY }}
-          fingerprint: ${{ secrets.VPS_FINGERPRINT }}
-          command_timeout: 20m
-          script: |
-            set -e
-            cd /opt/mrfacility-website
+      # The VPS offers several host keys (ED25519, ECDSA, RSA). Trust only the one whose SHA256
+      # fingerprint equals VPS_FINGERPRINT (with or without the "SHA256:" prefix), whatever its type.
+      - name: Verify VPS host key
+        env:
+          VPS_FINGERPRINT: ${{ secrets.VPS_FINGERPRINT }}
+        run: |
+          set -euo pipefail
+          want="$(printf '%s' "$VPS_FINGERPRINT" | tr -d '[:space:]')"
+          want="${want#SHA256:}"
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          ssh-keyscan -T 15 -p "$VPS_PORT" "$VPS_HOST" 2>/dev/null > /tmp/vps_scan || true
+          : > ~/.ssh/known_hosts
+          while IFS= read -r line; do
+            case "$line" in ''|'#'*) continue ;; esac
+            fp="$(echo "$line" | ssh-keygen -lf - | awk '{print $2}')"
+            if [ "${fp#SHA256:}" = "$want" ]; then echo "$line" >> ~/.ssh/known_hosts; fi
+          done < /tmp/vps_scan
+          if [ ! -s ~/.ssh/known_hosts ]; then
+            echo "::error::No VPS host key matches VPS_FINGERPRINT. On the VPS run: ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub"
+            echo "Host keys the VPS offers:"
+            ssh-keygen -lf /tmp/vps_scan || echo "(none: VPS_HOST / VPS_PORT unreachable)"
+            exit 1
+          fi
+          echo "Host key verified: $(ssh-keygen -lf ~/.ssh/known_hosts | awk '{print $2, $NF}')"
 
-            echo "==> Pulling latest source (main)"
-            git fetch --prune origin main
-            git reset --hard origin/main
-            git log -1 --oneline
+      - name: Install deploy key
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          install -m 600 /dev/null ~/.ssh/deploy_key
+          echo "$VPS_SSH_KEY" | tr -d '\r' > ~/.ssh/deploy_key
+          if ! ssh-keygen -y -f ~/.ssh/deploy_key > /dev/null; then
+            echo "::error::VPS_SSH_KEY is not a valid private key (paste every line, BEGIN to END)"
+            exit 1
+          fi
 
-            echo "==> Building image"
-            docker compose build --pull
+      - name: Deploy on VPS
+        run: |
+          ssh -i ~/.ssh/deploy_key -p "$VPS_PORT" \
+            -o StrictHostKeyChecking=yes -o BatchMode=yes -o IdentitiesOnly=yes \
+            -o ServerAliveInterval=30 -o ConnectTimeout=20 \
+            "$VPS_USER@$VPS_HOST" 'bash -s' <<'REMOTE'
+          set -e
+          cd /opt/mrfacility-website || { echo "/opt/mrfacility-website is missing: run deploy/vps-setup.sh on the VPS first"; exit 1; }
 
-            echo "==> Starting container"
-            docker compose up -d --remove-orphans
+          echo "==> Pulling latest source (main)"
+          git fetch --prune origin main
+          git reset --hard origin/main
+          git log -1 --oneline
 
-            echo "==> Health check (browser UA: proxy.ts returns 403 to curl's default UA)"
-            curl --fail --silent --show-error --output /dev/null \
-              --retry 10 --retry-delay 3 --retry-all-errors \
-              -A "Mozilla/5.0 (MrFacility deploy check)" \
-              http://127.0.0.1:3005/
+          echo "==> Building image"
+          docker compose build --pull
 
-            echo "==> Cleaning old images"
-            docker image prune -f
+          echo "==> Starting container"
+          docker compose up -d --remove-orphans
 
-            docker ps --filter name=mrfacility-website
-            echo "Deployment completed successfully"
+          echo "==> Health check (browser UA: proxy.ts returns 403 to curl's default UA)"
+          curl --fail --silent --show-error --output /dev/null \
+            --retry 10 --retry-delay 3 --retry-all-errors \
+            -A "Mozilla/5.0 (MrFacility deploy check)" \
+            http://127.0.0.1:3005/
+
+          echo "==> Cleaning old images"
+          docker image prune -f
+
+          docker ps --filter name=mrfacility-website
+          echo "Deployment completed successfully"
+          REMOTE
